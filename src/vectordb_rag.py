@@ -39,13 +39,13 @@ class Config:
 
     API_MODEL_NAME = "gpt-5-mini"
     EMBEDDING_MODEL_NAME = "text-embedding-3-small"
-    EMBED_DIM = 1536  # all-MiniLM-L6-v2
+    EMBED_DIM = 384  # all-MiniLM-L6-v2
     JSON_FILE_PATH = r"C:\Users\yalkh\Documents\Projects\rag-index-benchmark\data\2wikimultihop\dev.json"
-    MAX_QUERIES = 100  # Set to -1 to use all queries
+    MAX_QUERIES = -1  # Set to -1 to use all queries
     TOP_K = 10
     CHUNK_SIZE = 200
     CHUNK_OVERLAP = 20
-    CONCURRENT_REQUESTS = 10
+    CONCURRENT_REQUESTS = 25
 
     # HNSWlib Params
     HNSW_M = 128
@@ -398,7 +398,7 @@ async def run_pipeline(
     recall_found_at_least_1 = 0
     retrieval_tasks = []
 
-    for i, item in tqdm(enumerate(query_data), total=len(query_data)):
+    for item in tqdm(enumerate(query_data), total=len(query_data)):
         question_id = item.get("_id")
         question = item.get("question")
         gt_sp = item.get("supporting_facts")
@@ -531,15 +531,15 @@ def main():
     # Settings.llm = OpenAI(model=config.API_MODEL_NAME, api_key=openai_api_key)
     Settings.llm = GoogleGenAI(model="gemini-2.5-flash", api_key=gemini_api_key)
 
-    Settings.embed_model = OpenAIEmbedding(
-        model=config.EMBEDDING_MODEL_NAME, api_key=openai_api_key
-    )
-    # Settings.embed_model = HuggingFaceEmbedding(
-    #     model_name="sentence-transformers/all-MiniLM-L6-v2",
-    #     # model_name="google/embeddinggemma-300m",
-    #     device="cuda",
-    #     embed_batch_size=256,
+    # Settings.embed_model = OpenAIEmbedding(
+    #     model=config.EMBEDDING_MODEL_NAME, api_key=openai_api_key
     # )
+    Settings.embed_model = HuggingFaceEmbedding(
+        model_name="sentence-transformers/all-MiniLM-L6-v2",
+        # model_name="google/embeddinggemma-300m",
+        device="cuda",
+        embed_batch_size=256,
+    )
 
     # Load data
     index_data, query_data = load_data(config.JSON_FILE_PATH, config.MAX_QUERIES)

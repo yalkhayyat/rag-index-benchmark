@@ -168,13 +168,15 @@ def update_evi(metrics, prediction, gold):
     return em, prec, recall
 
 
-def eval(prediction_file, gold_file, alias_file):
+def eval(prediction_file, gold_file, alias_file, N):
     aliases = {}
+
+    N = int(N)
 
     with open(prediction_file, "r", encoding="utf-8") as f:
         prediction = json.load(f)
     with open(gold_file, "r", encoding="utf-8") as f:
-        gold = json.load(f)
+        gold = json.load(f)[:N]
     with open(alias_file, "r", encoding="utf-8") as f:
         for json_line in map(json.loads, f):
             aliases[json_line["Q_id"]] = {
@@ -203,14 +205,14 @@ def eval(prediction_file, gold_file, alias_file):
                 metrics, prediction['answer'][cur_id], gold_answers)
         # sentence-level supporting facts prediction task
         if cur_id not in prediction['sp']:
-            print('missing sp fact {}'.format(cur_id))
+            # print('missing sp fact {}'.format(cur_id))
             can_eval_joint = False
         else:
             sp_em, sp_prec, sp_recall = update_sp(
                 metrics, prediction['sp'][cur_id], dp['supporting_facts'])
         # evidence generation task
         if cur_id not in prediction['evidence']:
-            print('missing evidence {}'.format(cur_id))
+            # print('missing evidence {}'.format(cur_id))
             can_eval_joint = False
         else:
             gold_evidences = []
@@ -256,7 +258,7 @@ def eval(prediction_file, gold_file, alias_file):
             metrics['joint_prec'] += joint_prec
             metrics['joint_recall'] += joint_recall
 
-    N = len(gold)
+    # N = len(gold)
 
     for k in metrics.keys():
         metrics[k] = round(metrics[k] / N * 100, 2)
@@ -267,8 +269,8 @@ def eval(prediction_file, gold_file, alias_file):
 if __name__ == '__main__':
     """
     """
-    eval(sys.argv[1], sys.argv[2], sys.argv[3])
-    # eval("pred.json", "gold.json", "id_aliases.json")
+    eval(sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4])
+    # eval("pred.json", "gold.json", "id_aliases.json",  1000)
 
 
 
